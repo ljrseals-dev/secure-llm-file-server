@@ -1,0 +1,14 @@
+MAC-Chained DeltaNet Update
+
+  W_{t-1} ──► Delta update ──► W_t
+                 │
+                 ▼
+          payload = (k, v, β, sample(W))
+                 │
+                 ▼
+          τ_t = MAC_K(payload)
+                 │
+                 ▼
+          H_t = H(H_{t-1} ‖ τ_t)
+
+  On verification failure → Plane 5 halt

@@ -1,0 +1,4 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY code/recipe_11_sidecar.py .
+CMD ["python", "recipe_11_sidecar.py"]

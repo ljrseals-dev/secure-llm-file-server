@@ -1,0 +1,15 @@
+FWP ↔ Linear Transformer Correspondence
+
+  Key k_t, Value v_t
+         │
+         ▼
+  ┌─────────────────┐
+  │  W ← W + v kᵀ   │   ← identical operation
+  └────────┬────────┘
+           │
+           ▼
+  output = W q_t
+
+  Left side: classic Fast Weight Programmer write
+  Right side: unnormalised linear attention update
+  (Theorem 1.1)

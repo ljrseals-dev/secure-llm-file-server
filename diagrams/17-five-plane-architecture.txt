@@ -1,0 +1,26 @@
+Five-Plane Reference Architecture (ASCII)
+
+                    ┌──────────────────────────────┐
+                    │     Plane 5 – Response       │
+                    │  Containment · Forensics     │
+                    └──────────────┬───────────────┘
+                                   │ halt / alert
+                    ┌──────────────▼───────────────┐
+                    │     Plane 4 – Telemetry      │
+                    │  Schema · SIEM · Audit       │
+                    └──────────────┬───────────────┘
+                                   │ metrics
+                    ┌──────────────▼───────────────┐
+                    │ Plane 3 – Runtime Integrity  │
+                    │  MAC chain · Halt-on-fail    │
+                    └──────────────┬───────────────┘
+                                   │ verified state
+                    ┌──────────────▼───────────────┐
+                    │     Plane 2 – Compute        │
+                    │  TEE-GPU · Attested keys     │
+                    └──────────────┬───────────────┘
+                                   │ decrypted (inside TEE)
+                    ┌──────────────▼───────────────┐
+                    │     Plane 1 – Artifact       │
+                    │  Encrypt · Sign · Merkle     │
+                    └──────────────────────────────┘

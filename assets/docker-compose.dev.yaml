@@ -1,0 +1,19 @@
+# Local development compose (no real TEE)
+version: "3.8"
+services:
+  inference:
+    image: vllm/vllm-openai:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - SECURE_LLM_PLANE=2
+  sidecar:
+    build:
+      context: ..
+      dockerfile: assets/Dockerfile.sidecar
+    environment:
+      - SECURE_LLM_PLANE=3
+    volumes:
+      - shared:/shared
+volumes:
+  shared:

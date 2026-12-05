@@ -1,0 +1,56 @@
+# Recipe 11.1 – End-to-end Five-Plane manifest (illustrative)
+# Combines a model server, integrity sidecar, and telemetry collector.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secure-llm-full
+  labels:
+    app: secure-llm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: secure-llm
+  template:
+    metadata:
+      labels:
+        app: secure-llm
+    spec:
+      containers:
+      - name: inference
+        image: vllm/vllm-openai:latest
+        env:
+          - name: SECURE_LLM_PLANE
+            value: "2"
+        ports:
+          - containerPort: 8000
+      - name: integrity-sidecar
+        image: secure-llm-sidecar:latest   # built from assets/Dockerfile.sidecar
+        env:
+          - name: SECURE_LLM_PLANE
+            value: "3"
+          - name: HALT_ON_FAILURE
+            value: "true"
+        volumeMounts:
+          - name: shared
+            mountPath: /shared
+      - name: telemetry
+        image: secure-llm-telemetry:latest
+        env:
+          - name: SECURE_LLM_PLANE
+            value: "4"
+      volumes:
+        - name: shared
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: secure-llm-svc
+spec:
+  selector:
+    app: secure-llm
+  ports:
+    - port: 8000
+      targetPort: 8000

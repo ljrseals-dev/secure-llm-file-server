@@ -1,0 +1,62 @@
+# Recipe 8.1 – Illustrative vLLM Confidential Computing deployment
+# Requires a cluster with Intel TDX + NVIDIA Confidential Computing support.
+# This is a template; adjust images, resource requests, and attestation settings
+# for your environment.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-cc-secure
+  labels:
+    app: vllm-cc
+    plane: compute
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vllm-cc
+  template:
+    metadata:
+      labels:
+        app: vllm-cc
+      annotations:
+        # Placeholder for TDX / CC attestation annotations
+        confidentialcomputing.azure.com/enabled: "true"   # example; use your provider's key
+    spec:
+      containers:
+      - name: vllm
+        image: vllm/vllm-openai:latest   # replace with CC-capable image
+        args:
+          - "--model"
+          - "/models/encrypted-model"
+          - "--tensor-parallel-size"
+          - "1"
+        env:
+          - name: SECURE_LLM_PLANE
+            value: "2"
+          - name: ATTESTATION_REQUIRED
+            value: "true"
+        volumeMounts:
+          - name: model-volume
+            mountPath: /models
+            readOnly: true
+        resources:
+          limits:
+            nvidia.com/gpu: 1
+      volumes:
+        - name: model-volume
+          persistentVolumeClaim:
+            claimName: secure-model-pvc
+      # In a real CC deployment the node selector / runtime class
+      # would force placement on attested confidential nodes.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-cc-svc
+spec:
+  selector:
+    app: vllm-cc
+  ports:
+    - port: 8000
+      targetPort: 8000
